@@ -1,9 +1,10 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::welcome;
+use crate::http::handlers::photos;
 
 pub fn routes(route: &mut Router) {
-    route.get("/", welcome::show);
+    route.get("/", photos::index);
+    route.post("/photos", photos::store);
 
     route.fallback(async || laravel::abort(404));
 }

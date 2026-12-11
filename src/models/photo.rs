@@ -13,6 +13,7 @@ pub enum PhotoStatus {
 }
 
 #[model]
+#[serde(rename_all = "camelCase")]
 pub struct Photo {
     pub id: u64,
     pub original_name: String,

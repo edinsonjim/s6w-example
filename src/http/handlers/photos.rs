@@ -2,6 +2,7 @@ use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
+use crate::jobs::ProcessPhotoThumbnail;
 use crate::models::Photo;
 
 #[laravel::input]
@@ -34,7 +35,11 @@ pub async fn store(Valid(upload): Valid<PhotoUpload>) -> laravel::Result<Redirec
         );
     }
 
-    Photo::query().create_many(photo_creates).await?;
+    let created_photos: Vec<Photo> = Photo::query().create_many(photo_creates).await?;
+
+    for photo in created_photos {
+        ProcessPhotoThumbnail { photo }.dispatch().await?;
+    }
 
     Ok(Redirect::back())
 }

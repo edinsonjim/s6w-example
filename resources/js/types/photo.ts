@@ -1,5 +1,7 @@
 export type PhotoStatus = 'pending' | 'processing' | 'ready' | 'failed';
 
+export type PhotoStatusFilter = 'all' | 'processing' | 'ready';
+
 export interface Photo {
     id: number;
     originalName: string;

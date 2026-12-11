@@ -2,6 +2,7 @@ use laravel::broadcast::Channel;
 use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use laravel::storage;
 
 use crate::events::PhotoStatusUpdated;
 use crate::jobs::ProcessPhotoThumbnail;
@@ -45,6 +46,20 @@ pub async fn store(Valid(upload): Valid<PhotoUpload>) -> laravel::Result<Redirec
     for photo in created_photos {
         ProcessPhotoThumbnail { photo }.dispatch().await?;
     }
+
+    Ok(Redirect::back())
+}
+
+pub async fn destroy(photo: Photo) -> laravel::Result<Redirect> {
+    let disk = storage::disk("public")?;
+
+    disk.delete(&photo.original_path).await?;
+
+    if let Some(thumbnail_path) = &photo.thumbnail_path {
+        disk.delete(thumbnail_path).await?;
+    }
+
+    photo.delete().await?;
 
     Ok(Redirect::back())
 }

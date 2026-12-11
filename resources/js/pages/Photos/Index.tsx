@@ -1,23 +1,41 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 
+import { PhotoFilterTabs } from '../../components/photos/PhotoFilterTabs';
+import { PhotoGallery } from '../../components/photos/PhotoGallery';
+import { PhotoPreviewModal } from '../../components/photos/PhotoPreviewModal';
 import { UploadErrorList } from '../../components/photos/UploadErrorList';
 import { UploadProgressBar } from '../../components/photos/UploadProgressBar';
-import { PhotoGallery } from '../../components/photos/PhotoGallery';
 import { PhotoUploadZone } from '../../components/photos/PhotoUploadZone';
-import type { Photo } from '../../types/photo';
+import type { Photo, PhotoStatus, PhotoStatusFilter } from '../../types/photo';
 
 const acceptedPhotoTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+const photoStatusFilterIncludes: Record<PhotoStatusFilter, PhotoStatus[]> = {
+    all: ['pending', 'processing', 'ready', 'failed'],
+    processing: ['pending', 'processing'],
+    ready: ['ready'],
+};
+
+const noPhotosMessage = 'No photos yet. Upload the first one.';
+const noMatchingPhotosMessage = 'No photos match this filter.';
 
 interface Props {
     photos: Photo[];
 }
 
 export default function PhotosIndex({ photos }: Props) {
+    const [activeFilter, setActiveFilter] = useState<PhotoStatusFilter>('all');
+    const [previewedPhoto, setPreviewedPhoto] = useState<Photo | null>(null);
     const [uploadProgress, setUploadProgress] = useState<number | null>(null);
     const [uploadErrors, setUploadErrors] = useState<string[]>([]);
 
     const isUploading = uploadProgress !== null;
+
+    const visiblePhotos = photos.filter((photo) => photoStatusFilterIncludes[activeFilter].includes(photo.status));
+
+    const isGalleryEmpty = photos.length === 0;
+    const galleryEmptyMessage = isGalleryEmpty ? noPhotosMessage : noMatchingPhotosMessage;
 
     const uploadPhotos = (selectedFiles: File[]) => {
         if (selectedFiles.length === 0 || isUploading) return;
@@ -38,6 +56,10 @@ export default function PhotosIndex({ photos }: Props) {
                 },
             },
         );
+    };
+
+    const deletePhoto = (photo: Photo) => {
+        router.delete(`/photos/${photo.id}`, { preserveScroll: true });
     };
 
     return (
@@ -64,9 +86,19 @@ export default function PhotosIndex({ photos }: Props) {
                     </section>
 
                     <section className="mt-10">
-                        <PhotoGallery photos={photos} />
+                        <div className="mb-4">
+                            <PhotoFilterTabs activeFilter={activeFilter} onFilterChange={setActiveFilter} />
+                        </div>
+                        <PhotoGallery
+                            photos={visiblePhotos}
+                            emptyMessage={galleryEmptyMessage}
+                            onDelete={deletePhoto}
+                            onPreview={setPreviewedPhoto}
+                        />
                     </section>
                 </main>
+
+                <PhotoPreviewModal photo={previewedPhoto} onClose={() => setPreviewedPhoto(null)} />
             </div>
         </>
     );

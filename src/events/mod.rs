@@ -1,6 +1,3 @@
-use laravel::event::Event;
+mod photos;
 
-#[derive(Event)]
-pub struct ExampleEvent {
-    pub id: u64,
-}
+pub use photos::PhotoStatusUpdated;

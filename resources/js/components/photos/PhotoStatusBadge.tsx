@@ -19,7 +19,7 @@ const photoStatusBadgeStyles: Record<PhotoStatus, string> = {
 export function PhotoStatusBadge({ status }: { status: PhotoStatus }) {
     return (
         <span
-            className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${photoStatusBadgeStyles[status]}`}
+            className={`inline-flex animate-pulse rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${photoStatusBadgeStyles[status]}`}
         >
             {photoStatusLabels[status]}
         </span>

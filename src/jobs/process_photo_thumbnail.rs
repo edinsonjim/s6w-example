@@ -3,6 +3,7 @@ use laravel::model::update;
 use laravel::queue::{Queueable, job};
 use laravel::storage;
 
+use crate::events::PhotoStatusUpdated;
 use crate::models::{Photo, PhotoStatus};
 
 const THUMBNAIL_MAX_WIDTH: u32 = 400;
@@ -18,11 +19,14 @@ impl ProcessPhotoThumbnail {
         let mut photo = self.photo;
 
         update!(photo { status: PhotoStatus::Processing }).await?;
+        PhotoStatusUpdated::from_photo(&photo).dispatch().await?;
 
         match generate_thumbnail(&photo).await {
             Ok(thumbnail_path) => update!(photo { status: PhotoStatus::Ready, thumbnail_path: Some(thumbnail_path) }).await?,
             Err(error) => update!(photo { status: PhotoStatus::Failed, error_message: Some(error.to_string()) }).await?,
         }
+
+        PhotoStatusUpdated::from_photo(&photo).dispatch().await?;
 
         Ok(())
     }

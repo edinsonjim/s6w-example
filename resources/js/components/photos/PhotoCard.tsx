@@ -10,7 +10,7 @@ export function PhotoCard({ photo }: { photo: Photo }) {
                     <img
                         src={`/storage/${photo.thumbnailPath}`}
                         alt={photo.originalName}
-                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                        className="h-full w-full animate-thumbnail-ready object-cover transition-transform duration-200 group-hover:scale-105"
                     />
                 ) : (
                     <div className="flex h-full w-full items-center justify-center text-zinc-300 dark:text-zinc-600">

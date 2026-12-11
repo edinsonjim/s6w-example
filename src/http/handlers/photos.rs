@@ -1,7 +1,9 @@
+use laravel::broadcast::Channel;
 use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
+use crate::events::PhotoStatusUpdated;
 use crate::jobs::ProcessPhotoThumbnail;
 use crate::models::Photo;
 
@@ -13,13 +15,16 @@ pub struct PhotoUpload {
 }
 
 pub async fn index() -> laravel::Result<Page> {
-    let photos = Photo::query()
-        .order_by(Photo::created_at.desc())
-        .order_by(Photo::id.desc())
-        .get()
-        .await?;
-
-    Ok(inertia::render("Photos/Index", props! { photos }))
+    Ok(inertia::render("Photos/Index", props! {
+        photos => inertia::lazy(async || {
+            Photo::query()
+                .order_by(Photo::created_at.desc())
+                .order_by(Photo::id.desc())
+                .get()
+                .await
+        })
+        .live(inertia::on_channel::<PhotoStatusUpdated>(Channel::public("photos")?)),
+    }))
 }
 
 pub async fn store(Valid(upload): Valid<PhotoUpload>) -> laravel::Result<Redirect> {
